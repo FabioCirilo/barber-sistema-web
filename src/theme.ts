@@ -20,6 +20,12 @@ const config = defineConfig({
     },
     semanticTokens: {
       colors: {
+        bg: {
+          DEFAULT: { value: { _light: '{colors.white}', _dark: '#0A1628' } },
+          subtle: { value: { _light: '{colors.gray.50}', _dark: '#0F2038' } },
+          muted: { value: { _light: '{colors.gray.100}', _dark: '#152A4A' } },
+          panel: { value: { _light: '{colors.white}', _dark: '#0F2038' } }
+        },
         brand: {
           solid: { value: '{colors.brand.500}' },
           contrast: { value: '{colors.brand.900}' },
