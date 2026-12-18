@@ -12,10 +12,16 @@ import {
 } from '@chakra-ui/react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { useState } from 'react'
 
 export default function Login() {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    console.log(email)
+    console.log(password)
     // aqui entra a chamada à API de login
   }
 
@@ -53,6 +59,8 @@ export default function Login() {
               <Field.Label color="gray.300">Email</Field.Label>
               <Input
                 type="email"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
                 placeholder="Digite o seu email"
                 size="lg"
                 bg="bg.subtle"
@@ -67,6 +75,8 @@ export default function Login() {
               <Field.Label color="gray.300">Senha</Field.Label>
               <Input
                 type="password"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
                 placeholder="Digite a sua senha"
                 size="lg"
                 bg="bg.subtle"
