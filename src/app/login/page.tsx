@@ -43,7 +43,7 @@ export default function Login() {
             BARBER
           </Heading>
           <Text color="gray.400" fontSize="sm">
-            Entre na sua conta para agendar
+            Entre na conta da sua barbearia
           </Text>
         </Stack>
 
