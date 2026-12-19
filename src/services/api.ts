@@ -1,6 +1,7 @@
 import axios, { AxiosError } from 'axios'
 import { parseCookies } from 'nookies'
 import { AuthTokenError } from './errors/AuthTokenError'
+import { signOut } from '@/context/AuthContext'
 
 export function setupAPIClient(ctx = undefined) {
   const cookies = parseCookies(ctx)
@@ -20,6 +21,7 @@ export function setupAPIClient(ctx = undefined) {
       if (error.response.status === 401) {
         if (typeof window !== undefined) {
           // ! Deslogar o usuario
+          signOut()
         } else {
           return Promise.reject(new AuthTokenError())
         }
