@@ -1,5 +1,6 @@
 'use client'
 
+import { AuthContext } from '@/context/AuthContext'
 import {
   Box,
   Button,
@@ -12,16 +13,20 @@ import {
 } from '@chakra-ui/react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 
 export default function Login() {
+  const { signIn } = useContext(AuthContext)
+
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    console.log(email)
-    console.log(password)
+    await signIn({
+      email,
+      password
+    })
     // aqui entra a chamada à API de login
   }
 
