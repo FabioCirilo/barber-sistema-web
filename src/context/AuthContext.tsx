@@ -1,5 +1,6 @@
 'use client'
 import { api } from '@/services/apiClient'
+import { useRouter } from 'next/navigation'
 import Router from 'next/router'
 import { destroyCookie, setCookie } from 'nookies'
 import { createContext, ReactNode, useState } from 'react'
@@ -40,6 +41,8 @@ export function signOut() {
 }
 
 export function AuthProvider({ children }: AuthProviderProps) {
+  const router = useRouter()
+
   const [user, setUser] = useState<UserProps>()
   const isAuthenticated = !!user // * Convertendo o user em booleano, ou seja, caso o user estiver vazio devolve false, o contrario devolve true
 
@@ -50,7 +53,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         password
       })
 
-      const { id, name, token, endereco, subscriptions } = resp.data()
+      const { id, name, token, endereco, subscriptions } = resp.data
 
       setCookie(undefined, '@barber.token', token, {
         maxAge: 60 * 60 * 24 * 30, // Expira em 30  dias
@@ -66,7 +69,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
       })
 
       // * Informar que vamos utilizar o token no header da aplicacao
-      api.defaults.headers.cammon['Authorization'] = `Bearer ${token}`
+      api.defaults.headers.common['Authorization'] = `Bearer ${token}`
+
+      router.push('/dashboard')
     } catch (error) {
       console.log(error)
     }
