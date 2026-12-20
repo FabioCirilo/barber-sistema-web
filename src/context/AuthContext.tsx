@@ -9,6 +9,8 @@ interface AuthContextData {
   user: UserProps
   isAuthenticated: boolean
   signIn: (credentials: SignInProps) => Promise<void>
+  signUp: (credentials: SignUpProps) => Promise<void>
+  logout: () => Promise<void>
 }
 
 interface UserProps {
@@ -29,6 +31,12 @@ type AuthProviderProps = {
 }
 
 interface SignInProps {
+  email: string
+  password: string
+}
+
+interface SignUpProps {
+  name: string
   email: string
   password: string
 }
@@ -77,8 +85,34 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }
 
+  async function signUp({ name, email, password }: SignUpProps) {
+    try {
+      const response = await api.post('/signup', {
+        name,
+        email,
+        password
+      })
+
+      router.push('/login')
+    } catch (error) {
+      console.log('Erro ao cadastrar', error)
+    }
+  }
+
+  async function logout() {
+    try {
+      destroyCookie(null, '@barber.token', { path: '/' })
+      router.push('/login')
+      setUser(null)
+    } catch (error) {
+      console.log('Erro ao sair', error)
+    }
+  }
+
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated, signIn }}>
+    <AuthContext.Provider
+      value={{ user, isAuthenticated, signIn, signUp, logout }}
+    >
       {children}
     </AuthContext.Provider>
   )

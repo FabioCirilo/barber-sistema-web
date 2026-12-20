@@ -1,5 +1,6 @@
 'use client'
 
+import { AuthContext } from '@/context/AuthContext'
 import {
   Box,
   Button,
@@ -12,19 +13,27 @@ import {
 } from '@chakra-ui/react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 
 export default function Signup() {
+  const { signUp } = useContext(AuthContext)
+
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    console.log(name)
-    console.log(email)
-    console.log(password)
-    // aqui entra a chamada à API de login
+
+    if (name === '' && email === '' && password === '') {
+      return
+    }
+
+    await signUp({
+      name,
+      email,
+      password
+    })
   }
 
   return (
@@ -112,7 +121,7 @@ export default function Signup() {
               fontWeight="semibold"
               mt="2"
             >
-              Entrar
+              Cadastrar
             </Button>
           </Stack>
         </form>
