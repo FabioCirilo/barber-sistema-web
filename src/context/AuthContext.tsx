@@ -1,6 +1,7 @@
 'use client'
+import { api } from '@/services/apiClient'
 import Router from 'next/router'
-import { destroyCookie } from 'nookies'
+import { destroyCookie, setCookie } from 'nookies'
 import { createContext, ReactNode, useState } from 'react'
 
 interface AuthContextData {
@@ -43,10 +44,32 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const isAuthenticated = !!user // * Convertendo o user em booleano, ou seja, caso o user estiver vazio devolve false, o contrario devolve true
 
   async function signIn({ email, password }: SignInProps) {
-    console.log({
-      email,
-      password
-    })
+    try {
+      const resp = await api.post('/signin', {
+        email,
+        password
+      })
+
+      const { id, name, token, endereco, subscriptions } = resp.data()
+
+      setCookie(undefined, '@barber.token', token, {
+        maxAge: 60 * 60 * 24 * 30, // Expira em 30  dias
+        path: '/'
+      })
+
+      setUser({
+        id,
+        name,
+        endereco,
+        email,
+        subscriptions
+      })
+
+      // * Informar que vamos utilizar o token no header da aplicacao
+      api.defaults.headers.cammon['Authorization'] = `Bearer ${token}`
+    } catch (error) {
+      console.log(error)
+    }
   }
 
   return (
