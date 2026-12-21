@@ -1,9 +1,9 @@
 import { Flex, Text } from '@chakra-ui/react'
 
 export default function Dashboard() {
-  return (
+  return(
     <Flex>
-      <Text>Pagina de dashboard</Text>
+      <Text>Pagina dashboard</Text>
     </Flex>
   )
 }
