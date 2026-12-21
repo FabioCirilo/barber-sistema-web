@@ -11,28 +11,10 @@ import {
   Text
 } from '@chakra-ui/react'
 import Link from 'next/link'
-import { useContext, useEffect, useState } from 'react'
+import { useContext, useState } from 'react'
 
 export default function Profile() {
   const { user, logout } = useContext(AuthContext)
-
-  const [name, setName] = useState('')
-  const [endereco, setEndereco] = useState('')
-
-  useEffect(() => {
-    if (user) {
-      setName(user.name)
-      setEndereco(user.endereco ?? '')
-    }
-  }, [user])
-
-  async function handleSave() {
-    await api.put('/users', { name: name, endereco: endereco })
-  }
-
-  async function handleLogout() {
-    await logout()
-  }
 
   if (!user) {
     return (
@@ -40,6 +22,41 @@ export default function Profile() {
         <Spinner color="brand.500" size="lg" />
       </Flex>
     )
+  }
+
+  return (
+    <ProfileForm
+      key={user.id}
+      initialName={user.name}
+      initialEndereco={user.endereco ?? ''}
+      subscriptionStatus={user.subscriptions?.status}
+      onLogout={logout}
+    />
+  )
+}
+
+interface ProfileFormProps {
+  initialName: string
+  initialEndereco: string
+  subscriptionStatus?: string
+  onLogout: () => Promise<void>
+}
+
+function ProfileForm({
+  initialName,
+  initialEndereco,
+  subscriptionStatus,
+  onLogout
+}: ProfileFormProps) {
+  const [name, setName] = useState(initialName)
+  const [endereco, setEndereco] = useState(initialEndereco)
+
+  async function handleSave() {
+    await api.put('/users', { name, endereco })
+  }
+
+  async function handleLogout() {
+    await onLogout()
   }
 
   return (
@@ -117,7 +134,7 @@ export default function Profile() {
             py="3"
           >
             <Text color="white" fontWeight="semibold">
-              {user.subscriptions?.status === 'active'
+              {subscriptionStatus === 'active'
                 ? 'Plano ativo'
                 : 'Plano grátis'}
             </Text>
