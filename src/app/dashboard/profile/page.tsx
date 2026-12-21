@@ -1,7 +1,16 @@
+'use client'
+import { AuthContext } from '@/context/AuthContext'
 import { Box, Button, Flex, Heading, Input, Text } from '@chakra-ui/react'
 import Link from 'next/link'
+import { useContext } from 'react'
 
 export default function Profile() {
+  const { logout } = useContext(AuthContext)
+
+  async function handleLogout() {
+    await logout()
+  }
+
   return (
     <Flex direction="column" alignItems="flex-start">
       <Flex
@@ -105,6 +114,7 @@ export default function Profile() {
             color="red.400"
             borderColor="red.400"
             _hover={{ bg: 'red.500', color: 'white', borderColor: 'red.500' }}
+            onClick={handleLogout}
           >
             Sair da conta
           </Button>
