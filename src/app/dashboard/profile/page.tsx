@@ -10,7 +10,7 @@ import {
   Text
 } from '@chakra-ui/react'
 import Link from 'next/link'
-import { useContext, useEffect, useState } from 'react'
+import { useContext, useState } from 'react'
 
 export default function Profile() {
   const { user, logout } = useContext(AuthContext)
@@ -18,12 +18,8 @@ export default function Profile() {
   const [name, setName] = useState('')
   const [endereco, setEndereco] = useState('')
 
-  useEffect(() => {
-    if (user) {
-      setName(user.name)
-      setEndereco(user.endereco ?? '')
-    }
-  }, [user])
+  const nameValue = name ?? user.name
+  const enderecoValue = endereco ?? user.endereco ?? ''
 
   async function handleLogout() {
     await logout()
@@ -67,7 +63,7 @@ export default function Profile() {
             Nome da Barbearia:
           </Text>
           <Input
-            value={name}
+            value={nameValue}
             onChange={e => setName(e.target.value)}
             placeholder="Nome da sua barbearia"
             size="lg"
@@ -84,7 +80,7 @@ export default function Profile() {
             Endereço:
           </Text>
           <Input
-            value={endereco}
+            value={enderecoValue}
             onChange={e => setEndereco(e.target.value)}
             placeholder="Endereço da barbearia"
             size="lg"
