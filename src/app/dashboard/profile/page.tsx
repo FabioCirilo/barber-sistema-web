@@ -1,14 +1,40 @@
 'use client'
 import { AuthContext } from '@/context/AuthContext'
-import { Box, Button, Flex, Heading, Input, Text } from '@chakra-ui/react'
+import {
+  Box,
+  Button,
+  Flex,
+  Heading,
+  Input,
+  Spinner,
+  Text
+} from '@chakra-ui/react'
 import Link from 'next/link'
-import { useContext } from 'react'
+import { useContext, useEffect, useState } from 'react'
 
 export default function Profile() {
-  const { logout } = useContext(AuthContext)
+  const { user, logout } = useContext(AuthContext)
+
+  const [name, setName] = useState('')
+  const [endereco, setEndereco] = useState('')
+
+  useEffect(() => {
+    if (user) {
+      setName(user.name)
+      setEndereco(user.endereco ?? '')
+    }
+  }, [user])
 
   async function handleLogout() {
     await logout()
+  }
+
+  if (!user) {
+    return (
+      <Flex justify="center" mt="20">
+        <Spinner color="brand.500" size="lg" />
+      </Flex>
+    )
   }
 
   return (
@@ -41,6 +67,8 @@ export default function Profile() {
             Nome da Barbearia:
           </Text>
           <Input
+            value={name}
+            onChange={e => setName(e.target.value)}
             placeholder="Nome da sua barbearia"
             size="lg"
             bg="bg.subtle"
@@ -56,6 +84,8 @@ export default function Profile() {
             Endereço:
           </Text>
           <Input
+            value={endereco}
+            onChange={e => setEndereco(e.target.value)}
             placeholder="Endereço da barbearia"
             size="lg"
             bg="bg.subtle"
@@ -82,7 +112,9 @@ export default function Profile() {
             py="3"
           >
             <Text color="white" fontWeight="semibold">
-              Plano gratis
+              {user.subscriptions?.status === 'active'
+                ? 'Plano ativo'
+                : 'Plano grátis'}
             </Text>
             <Link href="/planos">
               <Box
