@@ -1,5 +1,6 @@
 'use client'
 import { AuthContext } from '@/context/AuthContext'
+import { api } from '@/services/apiClient'
 import {
   Box,
   Button,
@@ -10,7 +11,7 @@ import {
   Text
 } from '@chakra-ui/react'
 import Link from 'next/link'
-import { useContext, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 
 export default function Profile() {
   const { user, logout } = useContext(AuthContext)
@@ -18,8 +19,16 @@ export default function Profile() {
   const [name, setName] = useState('')
   const [endereco, setEndereco] = useState('')
 
-  const nameValue = name ?? user.name
-  const enderecoValue = endereco ?? user.endereco ?? ''
+  useEffect(() => {
+    if (user) {
+      setName(user.name)
+      setEndereco(user.endereco ?? '')
+    }
+  }, [user])
+
+  async function handleSave() {
+    await api.put('/users', { name: name, endereco: endereco })
+  }
 
   async function handleLogout() {
     await logout()
@@ -63,7 +72,7 @@ export default function Profile() {
             Nome da Barbearia:
           </Text>
           <Input
-            value={nameValue}
+            value={name}
             onChange={e => setName(e.target.value)}
             placeholder="Nome da sua barbearia"
             size="lg"
@@ -80,7 +89,7 @@ export default function Profile() {
             Endereço:
           </Text>
           <Input
-            value={enderecoValue}
+            value={endereco}
             onChange={e => setEndereco(e.target.value)}
             placeholder="Endereço da barbearia"
             size="lg"
@@ -132,7 +141,13 @@ export default function Profile() {
         </Flex>
 
         <Flex direction="column" gap="3" mt="2">
-          <Button size="lg" colorPalette="brand" fontWeight="semibold" w="full">
+          <Button
+            size="lg"
+            colorPalette="brand"
+            fontWeight="semibold"
+            w="full"
+            onClick={handleSave}
+          >
             Salvar
           </Button>
           <Button
