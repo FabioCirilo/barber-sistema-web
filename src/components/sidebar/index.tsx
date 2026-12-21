@@ -25,8 +25,8 @@ interface LinkItemProps {
 
 const LinkItems: LinkItemProps[] = [
   { name: 'Agenda', icon: FiScissors, route: '/dashboard' },
-  { name: 'Cortes', icon: FiClipboard, route: '/haircuts' },
-  { name: 'Minha conta', icon: FiSettings, route: '/profile' }
+  { name: 'Cortes', icon: FiClipboard, route: '/dashboard/haircuts' },
+  { name: 'Minha conta', icon: FiSettings, route: '/dashboard/profile' }
 ]
 
 const SIDEBAR_WIDTH = '60'
@@ -35,16 +35,15 @@ function NavItem({
   icon: IconComp,
   route,
   children,
+  active,
   onNavigate
 }: {
   icon: IconType
   route: string
   children: ReactNode
+  active: boolean
   onNavigate?: () => void
 }) {
-  const pathname = usePathname()
-  const active = pathname === route || pathname.startsWith(`${route}/`)
-
   return (
     <Link href={route} onClick={onNavigate} style={{ textDecoration: 'none' }}>
       <Flex
@@ -72,6 +71,12 @@ function NavItem({
 }
 
 function SidebarContent({ onClose }: { onClose?: () => void }) {
+  const pathname = usePathname()
+
+  const activeRoute = LinkItems.filter(
+    l => pathname === l.route || pathname.startsWith(`${l.route}/`)
+  ).sort((a, b) => b.route.length - a.route.length)[0]?.route
+
   return (
     <Flex direction="column" h="full" p="4">
       <Flex align="center" justify="space-between" mb="8">
@@ -102,6 +107,7 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
             key={link.name}
             icon={link.icon}
             route={link.route}
+            active={link.route === activeRoute}
             onNavigate={onClose}
           >
             {link.name}
