@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from 'react'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { Sidebar } from '@/components/sidebar'
 
 async function AuthCheck({ children }: { children: ReactNode }) {
   const cookieStore = await cookies()
@@ -16,7 +17,9 @@ async function AuthCheck({ children }: { children: ReactNode }) {
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
     <Suspense fallback={null}>
-      <AuthCheck>{children}</AuthCheck>
+      <AuthCheck>
+        <Sidebar>{children}</Sidebar>
+      </AuthCheck>
     </Suspense>
   )
 }
