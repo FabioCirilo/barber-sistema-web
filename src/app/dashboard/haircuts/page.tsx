@@ -7,24 +7,39 @@ export default function Haircuts() {
       <Flex
         w="100%"
         direction={{ base: 'column', sm: 'row' }}
-        alignItems={{ base: 'flex-start', sm: 'center' }}
+        alignItems={{ base: 'stretch', sm: 'center' }}
         justifyContent="space-between"
         gap="4"
         mb="8"
       >
-        <Flex align="center" gap="4" wrap="wrap">
-          <Heading fontSize="3xl" color="brand.500">
+        <Flex
+          direction={{ base: 'column', sm: 'row' }}
+          alignItems={{ base: 'stretch', sm: 'center' }}
+          gap="4"
+          minW="0"
+        >
+          <Heading fontSize={{ base: '2xl', sm: '3xl' }} color="brand.500">
             Modelos de cortes
           </Heading>
 
           <Link href="/dashboard/haircuts/new">
-            <Button colorPalette="brand" fontWeight="semibold" rounded="xl">
+            <Button
+              w={{ base: 'full', sm: 'auto' }}
+              colorPalette="brand"
+              fontWeight="semibold"
+              rounded="xl"
+            >
               Cadastrar novo
             </Button>
           </Link>
         </Flex>
 
-        <Switch.Root colorPalette="green" size="lg" defaultChecked>
+        <Switch.Root
+          alignSelf={{ base: 'flex-start', sm: 'center' }}
+          colorPalette="green"
+          size="lg"
+          defaultChecked
+        >
           <Switch.HiddenInput />
           <Switch.Control />
           <Switch.Label color="gray.300" fontWeight="medium">
