@@ -1,5 +1,6 @@
 'use client'
 
+import { api } from '@/services/apiClient'
 import {
   Box,
   Button,
@@ -11,9 +12,16 @@ import {
   Stack
 } from '@chakra-ui/react'
 import Link from 'next/link'
+import { useEffect, useState } from 'react'
 import { BiArrowBack } from 'react-icons/bi'
 
 export default function New() {
+  const [canCreate, setCanCreate] = useState(true)
+
+  useEffect(() => {
+    api.get('/haircut/check').then(resp => setCanCreate(resp.data.canCreate))
+  }, [])
+
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     // aqui entra a chamada à API para cadastrar o corte
@@ -110,6 +118,7 @@ export default function New() {
                 </Button>
               </Link>
               <Button
+                disabled={!canCreate}
                 type="submit"
                 size="lg"
                 colorPalette="brand"
