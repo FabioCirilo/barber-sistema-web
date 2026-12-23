@@ -1,8 +1,12 @@
+'use client'
+import { useHaircutLimit } from '@/hooks/useHaircutLimit'
 import { Button, Flex, Heading, Icon, Switch, Text } from '@chakra-ui/react'
 import Link from 'next/link'
 import { IoMdPricetag } from 'react-icons/io'
 
 export default function Haircuts() {
+  const { loading, canCreate } = useHaircutLimit()
+
   return (
     <Flex direction="column" alignItems="flex-start">
       <Flex
@@ -22,15 +26,15 @@ export default function Haircuts() {
           <Heading fontSize={{ base: '2xl', sm: '3xl' }} color="brand.500">
             Modelos de cortes
           </Heading>
-
-          <Link href="/dashboard/haircuts/new">
+          <Link href={canCreate ? '/dashboard/haircuts/new' : '/planos'}>
             <Button
-              w={{ base: 'full', sm: 'auto' }}
+              loading={loading}
               colorPalette="brand"
               fontWeight="semibold"
               rounded="xl"
+              w={{ base: 'full', sm: 'auto' }}
             >
-              Cadastrar novo
+              {canCreate || loading ? 'Cadastrar novo' : 'Mudar de plano'}
             </Button>
           </Link>
         </Flex>

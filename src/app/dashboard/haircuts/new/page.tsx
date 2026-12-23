@@ -1,6 +1,6 @@
 'use client'
 
-import { api } from '@/services/apiClient'
+import { useHaircutLimit } from '@/hooks/useHaircutLimit'
 import {
   Box,
   Button,
@@ -12,15 +12,19 @@ import {
   Stack
 } from '@chakra-ui/react'
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useEffect } from 'react'
 import { BiArrowBack } from 'react-icons/bi'
 
 export default function New() {
-  const [canCreate, setCanCreate] = useState(true)
+  const router = useRouter()
+  const { loading, canCreate } = useHaircutLimit()
 
   useEffect(() => {
-    api.get('/haircut/check').then(resp => setCanCreate(resp.data.canCreate))
-  }, [])
+    if (!loading && !canCreate) {
+      router.replace('/planos')
+    }
+  }, [loading, canCreate, router])
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()

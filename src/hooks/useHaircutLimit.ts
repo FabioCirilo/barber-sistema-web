@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '@/services/apiClient'
 
-const FREE_LIMIT = 3
+const FREE_LIMIT = 4
 
 export function useHaircutLimit() {
   const [loading, setLoading] = useState(true)
