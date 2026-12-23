@@ -12,19 +12,10 @@ import {
   Stack
 } from '@chakra-ui/react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { useEffect } from 'react'
 import { BiArrowBack } from 'react-icons/bi'
 
 export default function New() {
-  const router = useRouter()
   const { loading, canCreate } = useHaircutLimit()
-
-  useEffect(() => {
-    if (!loading && !canCreate) {
-      router.replace('/planos')
-    }
-  }, [loading, canCreate, router])
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -58,38 +49,27 @@ export default function New() {
         </Heading>
       </Flex>
 
-      <Box
-        w="full"
-        maxW="2xl"
-        bg="bg.panel"
-        borderWidth="1px"
-        borderColor="whiteAlpha.200"
-        rounded="2xl"
-        p={{ base: '5', md: '8' }}
-        shadow="xl"
-      >
-        <form onSubmit={handleSubmit}>
-          <Stack gap="6">
-            <Field.Root required>
-              <Field.Label color="gray.300">Nome do corte</Field.Label>
-              <Input
-                placeholder="Ex.: Corte completo"
-                size="lg"
-                bg="bg.subtle"
-                borderColor="whiteAlpha.300"
-                color="white"
-                _placeholder={{ color: 'gray.500' }}
-                _focusVisible={{ borderColor: 'brand.500', boxShadow: 'none' }}
-              />
-            </Field.Root>
-
-            <Field.Root required>
-              <Field.Label color="gray.300">Preço do corte</Field.Label>
-              <InputGroup endElement={<Box color="gray.400">AOA</Box>}>
+      {!loading && !canCreate ? (
+        <Box w="full" maxW="2xl">
+          <LimitAlert />
+        </Box>
+      ) : (
+        <Box
+          w="full"
+          maxW="2xl"
+          bg="bg.panel"
+          borderWidth="1px"
+          borderColor="whiteAlpha.200"
+          rounded="2xl"
+          p={{ base: '5', md: '8' }}
+          shadow="xl"
+        >
+          <form onSubmit={handleSubmit}>
+            <Stack gap="6">
+              <Field.Root required>
+                <Field.Label color="gray.300">Nome do corte</Field.Label>
                 <Input
-                  type="number"
-                  min="0"
-                  placeholder="Ex.: 5000"
+                  placeholder="Ex.: Corte completo"
                   size="lg"
                   bg="bg.subtle"
                   borderColor="whiteAlpha.300"
@@ -100,41 +80,60 @@ export default function New() {
                     boxShadow: 'none'
                   }}
                 />
-              </InputGroup>
-            </Field.Root>
+              </Field.Root>
 
-            <Flex
-              direction={{ base: 'column-reverse', sm: 'row' }}
-              gap="3"
-              justify="flex-end"
-              mt="2"
-            >
-              <Link href="/dashboard/haircuts">
-                <Button
-                  variant="outline"
-                  size="lg"
-                  w={{ base: 'full', sm: 'auto' }}
-                  color="gray.300"
-                  borderColor="whiteAlpha.300"
-                  _hover={{ bg: 'whiteAlpha.100', color: 'white' }}
-                >
-                  Cancelar
-                </Button>
-              </Link>
-              <Button
-                disabled={!canCreate}
-                type="submit"
-                size="lg"
-                colorPalette="brand"
-                fontWeight="semibold"
-                w={{ base: 'full', sm: 'auto' }}
+              <Field.Root required>
+                <Field.Label color="gray.300">Preço do corte</Field.Label>
+                <InputGroup endElement={<Box color="gray.400">AOA</Box>}>
+                  <Input
+                    type="number"
+                    min="0"
+                    placeholder="Ex.: 5000"
+                    size="lg"
+                    bg="bg.subtle"
+                    borderColor="whiteAlpha.300"
+                    color="white"
+                    _placeholder={{ color: 'gray.500' }}
+                    _focusVisible={{
+                      borderColor: 'brand.500',
+                      boxShadow: 'none'
+                    }}
+                  />
+                </InputGroup>
+              </Field.Root>
+
+              <Flex
+                direction={{ base: 'column-reverse', sm: 'row' }}
+                gap="3"
+                justify="flex-end"
+                mt="2"
               >
-                Cadastrar
-              </Button>
-            </Flex>
-          </Stack>
-        </form>
-      </Box>
+                <Link href="/dashboard/haircuts">
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    w={{ base: 'full', sm: 'auto' }}
+                    color="gray.300"
+                    borderColor="whiteAlpha.300"
+                    _hover={{ bg: 'whiteAlpha.100', color: 'white' }}
+                  >
+                    Cancelar
+                  </Button>
+                </Link>
+                <Button
+                  type="submit"
+                  size="lg"
+                  colorPalette="brand"
+                  fontWeight="semibold"
+                  w={{ base: 'full', sm: 'auto' }}
+                >
+                  Cadastrar
+                </Button>
+              </Flex>
+            </Stack>
+          </form>
+        </Box>
+      )}
     </Flex>
   )
 }

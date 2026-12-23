@@ -1,4 +1,5 @@
 'use client'
+import { LimitAlert } from '@/components/haircuts/LimitAlert'
 import { useHaircutLimit } from '@/hooks/useHaircutLimit'
 import { Button, Flex, Heading, Icon, Switch, Text } from '@chakra-ui/react'
 import Link from 'next/link'
@@ -40,6 +41,7 @@ export default function Haircuts() {
         </Flex>
 
         <Switch.Root
+          id="haircuts-active"
           alignSelf={{ base: 'flex-start', sm: 'center' }}
           colorPalette="green"
           size="lg"
@@ -52,6 +54,12 @@ export default function Haircuts() {
           </Switch.Label>
         </Switch.Root>
       </Flex>
+
+      {!loading && !canCreate && (
+        <Flex w="full" mb="6">
+          <LimitAlert />
+        </Flex>
+      )}
 
       <Link
         href="/dashboard/haircuts/1234"
