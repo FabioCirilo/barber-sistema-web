@@ -2,6 +2,7 @@
 
 import { LimitAlert } from '@/components/haircuts/LimitAlert'
 import { useHaircutLimit } from '@/hooks/useHaircutLimit'
+import { api } from '@/services/apiClient'
 import {
   Box,
   Button,
@@ -12,15 +13,37 @@ import {
   InputGroup,
   Stack
 } from '@chakra-ui/react'
+import axios from 'axios'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useState } from 'react'
 import { BiArrowBack } from 'react-icons/bi'
 
 export default function New() {
+  const router = useRouter()
   const { loading, canCreate } = useHaircutLimit()
+  const [name, setName] = useState('')
+  const [price, setPrice] = useState('')
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    // aqui entra a chamada à API para cadastrar o corte
+
+    if (name.trim() === '' || price.trim() === '') {
+      return
+    }
+
+    try {
+      await api.post('/haircuts', {
+        name,
+        price: Number(price)
+      })
+
+      router.push('/dashboard/haircuts')
+    } catch (err) {
+      if (axios.isAxiosError(err)) {
+        console.log(err.response?.data)
+      }
+    }
   }
 
   return (
@@ -70,6 +93,8 @@ export default function New() {
               <Field.Root required>
                 <Field.Label color="gray.300">Nome do corte</Field.Label>
                 <Input
+                  value={name}
+                  onChange={e => setName(e.target.value)}
                   placeholder="Ex.: Corte completo"
                   size="lg"
                   bg="bg.subtle"
@@ -88,6 +113,8 @@ export default function New() {
                 <InputGroup endElement={<Box color="gray.400">AOA</Box>}>
                   <Input
                     type="number"
+                    value={price}
+                    onChange={e => setPrice(e.target.value)}
                     min="0"
                     placeholder="Ex.: 5000"
                     size="lg"
