@@ -1,5 +1,6 @@
 'use client'
 
+import { LimitAlert } from '@/components/haircuts/LimitAlert'
 import { useHaircutLimit } from '@/hooks/useHaircutLimit'
 import {
   Box,
