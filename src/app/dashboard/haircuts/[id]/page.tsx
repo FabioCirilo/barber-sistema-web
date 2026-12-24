@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import axios from 'axios'
@@ -10,6 +10,7 @@ import {
   Field,
   Flex,
   Heading,
+  Icon,
   Input,
   InputGroup,
   Spinner,
@@ -19,6 +20,8 @@ import {
 } from '@chakra-ui/react'
 import { BiArrowBack } from 'react-icons/bi'
 import { api } from '@/services/apiClient'
+import { AuthContext } from '@/context/AuthContext'
+import { FiLock } from 'react-icons/fi'
 
 interface HaircutProps {
   id: string
@@ -28,6 +31,9 @@ interface HaircutProps {
 }
 
 export default function EditHaircut() {
+  const { user } = useContext(AuthContext)
+  const isPremium = user?.subscriptions?.status === 'active'
+
   const { id } = useParams<{ id: string }>()
   const router = useRouter()
 
@@ -106,8 +112,44 @@ export default function EditHaircut() {
         </Heading>
       </Flex>
 
-      {loading ? (
+      {!user || loading ? (
         <Spinner color="brand.500" size="lg" />
+      ) : !isPremium ? (
+        <Flex
+          w="full"
+          maxW="2xl"
+          direction={{ base: 'column', sm: 'row' }}
+          align={{ base: 'stretch', sm: 'center' }}
+          justify="space-between"
+          gap="4"
+          bg="whiteAlpha.50"
+          borderWidth="1px"
+          borderColor="brand.500"
+          rounded="2xl"
+          px={{ base: '4', md: '6' }}
+          py="4"
+        >
+          <Flex align="center" gap="3">
+            <Icon boxSize="6" color="brand.500" flexShrink="0">
+              <FiLock />
+            </Icon>
+            <Text color="gray.200" fontSize={{ base: 'sm', md: 'md' }}>
+              A edição de cortes é exclusiva do plano Premium. Atualize para
+              editar.
+            </Text>
+          </Flex>
+
+          <Link href="/planos">
+            <Button
+              colorPalette="brand"
+              fontWeight="semibold"
+              rounded="xl"
+              w={{ base: 'full', sm: 'auto' }}
+            >
+              Atualizar para Premium
+            </Button>
+          </Link>
+        </Flex>
       ) : !haircut ? (
         <Text color="gray.400">Corte não encontrado.</Text>
       ) : (
