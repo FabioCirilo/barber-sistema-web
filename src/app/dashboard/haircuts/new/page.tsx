@@ -110,7 +110,7 @@ export default function New() {
 
               <Field.Root required>
                 <Field.Label color="gray.300">Preço do corte</Field.Label>
-                <InputGroup endElement={<Box color="gray.400">AOA</Box>}>
+                <InputGroup endElement={<Box color="gray.400">Kz</Box>}>
                   <Input
                     type="number"
                     value={price}

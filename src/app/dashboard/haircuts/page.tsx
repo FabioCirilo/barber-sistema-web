@@ -158,7 +158,7 @@ export default function Haircuts() {
                   fontSize={{ base: 'md', md: 'lg' }}
                   flexShrink="0"
                 >
-                  {Number(haircut.price).toLocaleString('pt-AO')} AOA
+                  Preço: {Number(haircut.price).toLocaleString('pt-AO')} Kz
                 </Text>
               </Flex>
             </Link>
