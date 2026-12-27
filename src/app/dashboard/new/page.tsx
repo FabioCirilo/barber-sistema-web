@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { api } from '@/services/apiClient'
 import {
   Box,
   Button,
@@ -14,19 +15,37 @@ import {
 } from '@chakra-ui/react'
 import Link from 'next/link'
 import { BiArrowBack } from 'react-icons/bi'
+import axios from 'axios'
+import { useRouter } from 'next/navigation'
 
-const services = [
-  { id: '1', name: 'Corte completo' },
-  { id: '2', name: 'Barba completa' },
-  { id: '3', name: 'Corte e barba' }
-]
+interface HaircutProps {
+  id: string
+  name: string
+  price: number
+}
 
 export default function NewClient() {
+  const [haircuts, setHaircuts] = useState<HaircutProps[]>([])
+  const [loadingHaircuts, setLoadingHaircuts] = useState(true)
   const [customer, setCustomer] = useState('')
   const [service, setService] = useState('')
   const [error, setError] = useState('')
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  const router = useRouter()
+
+  useEffect(() => {
+    api
+      .get<HaircutProps[]>('/haircuts', { params: { status: true } })
+      .then(resp => setHaircuts(resp.data))
+      .catch(err => {
+        if (axios.isAxiosError(err)) {
+          console.log(err.response?.data)
+        }
+      })
+      .finally(() => setLoadingHaircuts(false))
+  }, [])
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
 
     if (customer.trim() === '' || service === '') {
@@ -36,6 +55,18 @@ export default function NewClient() {
 
     setError('')
     // aqui entra a chamada à API para criar o agendamento
+    try {
+      await api.post('/schedules', {
+        customer: customer,
+        haircut_id: service
+      })
+
+      router.push('/dashboard')
+    } catch (err) {
+      if (axios.isAxiosError(err)) {
+        console.log(err.response?.data)
+      }
+    }
   }
 
   return (
@@ -94,7 +125,7 @@ export default function NewClient() {
 
             <Field.Root required>
               <Field.Label color="gray.300">Serviço</Field.Label>
-              <NativeSelect.Root size="lg">
+              <NativeSelect.Root size="lg" disabled={loadingHaircuts}>
                 <NativeSelect.Field
                   value={service}
                   onChange={e => setService(e.target.value)}
@@ -109,10 +140,15 @@ export default function NewClient() {
                     '& option': { background: '#0F2038', color: 'white' }
                   }}
                 >
-                  <option value="">Selecione o serviço</option>
-                  {services.map(item => (
+                  <option value="">
+                    {loadingHaircuts
+                      ? 'A carregar cortes...'
+                      : 'Selecione o serviço'}
+                  </option>
+                  {haircuts.map(item => (
                     <option key={item.id} value={item.id}>
-                      {item.name}
+                      {item.name} - {Number(item.price).toLocaleString('pt-AO')}{' '}
+                      Kz
                     </option>
                   ))}
                 </NativeSelect.Field>
