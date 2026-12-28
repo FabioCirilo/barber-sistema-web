@@ -1,8 +1,33 @@
-import { Button, Flex, Heading, Icon, Text } from '@chakra-ui/react'
+'use client'
+
+import { useEffect, useState } from 'react'
+import { api } from '@/services/apiClient'
+import { Button, Flex, Heading, Icon, Spinner, Text } from '@chakra-ui/react'
 import Link from 'next/link'
 import { IoMdPerson } from 'react-icons/io'
 
+interface SchedulesProps {
+  id: string
+  customer: string
+  haircut: {
+    name: string
+    price: number
+    status: boolean
+  }
+}
+
 export default function Dashboard() {
+  const [schedules, setSchedules] = useState<SchedulesProps[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    api
+      .get<SchedulesProps[]>('/schedules')
+      .then(resp => setSchedules(resp.data))
+      .catch(err => console.log(err))
+      .finally(() => setLoading(false))
+  }, [])
+
   return (
     <Flex direction="column" alignItems="flex-start" w="full">
       <Flex
@@ -27,65 +52,78 @@ export default function Dashboard() {
         </Link>
       </Flex>
 
-      <Flex direction="column" gap="3" w="full">
-        <Flex
-          w="full"
-          direction={{ base: 'column', md: 'row' }}
-          align={{ base: 'stretch', md: 'center' }}
-          justify="space-between"
-          gap={{ base: '3', md: '4' }}
-          bg="bg.panel"
-          borderWidth="1px"
-          borderColor="whiteAlpha.200"
-          rounded="2xl"
-          px={{ base: '4', md: '6' }}
-          py={{ base: '4', md: '5' }}
-          cursor="pointer"
-          transition="all 0.2s"
-          _hover={{
-            borderColor: 'brand.500',
-            bg: 'bg.muted',
-            transform: 'translateY(-2px)'
-          }}
-        >
-          <Flex align="center" gap="3" minW="0" flex="1">
-            <Flex
-              align="center"
-              justify="center"
-              boxSize="12"
-              flexShrink="0"
-              rounded="full"
-              bg="whiteAlpha.100"
-            >
-              <Icon boxSize="6" color="brand.500">
-                <IoMdPerson />
-              </Icon>
-            </Flex>
-            <Text color="white" fontWeight="semibold" truncate>
-              Fabio Cirilo
-            </Text>
-          </Flex>
-
-          <Flex
-            align="center"
-            justify="space-between"
-            gap="4"
-            flex={{ md: '1' }}
-          >
-            <Text color="gray.300" truncate>
-              Corte completo
-            </Text>
-            <Text
-              color="brand.500"
-              fontWeight="bold"
-              fontSize={{ base: 'md', md: 'lg' }}
-              flexShrink="0"
-            >
-              3000 Kz
-            </Text>
-          </Flex>
+      {loading ? (
+        <Flex w="full" justify="center" py="10">
+          <Spinner color="brand.500" size="lg" />
         </Flex>
-      </Flex>
+      ) : schedules.length === 0 ? (
+        <Text color="gray.400" py="6">
+          Ainda não tens agendamentos.
+        </Text>
+      ) : (
+        <Flex direction="column" gap="3" w="full">
+          {schedules.map(item => (
+            <Flex
+              key={item.id}
+              w="full"
+              direction={{ base: 'column', md: 'row' }}
+              align={{ base: 'stretch', md: 'center' }}
+              justify="space-between"
+              gap={{ base: '3', md: '4' }}
+              bg="bg.panel"
+              borderWidth="1px"
+              borderColor="whiteAlpha.200"
+              rounded="2xl"
+              px={{ base: '4', md: '6' }}
+              py={{ base: '4', md: '5' }}
+              cursor="pointer"
+              transition="all 0.2s"
+              _hover={{
+                borderColor: 'brand.500',
+                bg: 'bg.muted',
+                transform: 'translateY(-2px)'
+              }}
+            >
+              <Flex align="center" gap="3" minW="0" flex="1">
+                <Flex
+                  align="center"
+                  justify="center"
+                  boxSize="12"
+                  flexShrink="0"
+                  rounded="full"
+                  bg="whiteAlpha.100"
+                >
+                  <Icon boxSize="6" color="brand.500">
+                    <IoMdPerson />
+                  </Icon>
+                </Flex>
+                <Text color="white" fontWeight="semibold" truncate>
+                  {item.customer}
+                </Text>
+              </Flex>
+
+              <Flex
+                align="center"
+                justify="space-between"
+                gap="4"
+                flex={{ md: '1' }}
+              >
+                <Text color="gray.300" truncate>
+                  {item.haircut?.name}
+                </Text>
+                <Text
+                  color="brand.500"
+                  fontWeight="bold"
+                  fontSize={{ base: 'md', md: 'lg' }}
+                  flexShrink="0"
+                >
+                  {Number(item.haircut?.price).toLocaleString('pt-AO')} Kz
+                </Text>
+              </Flex>
+            </Flex>
+          ))}
+        </Flex>
+      )}
     </Flex>
   )
 }
