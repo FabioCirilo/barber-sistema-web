@@ -63,64 +63,70 @@ export default function Dashboard() {
       ) : (
         <Flex direction="column" gap="3" w="full">
           {schedules.map(item => (
-            <Flex
+            <Link
               key={item.id}
-              w="full"
-              direction={{ base: 'column', md: 'row' }}
-              align={{ base: 'stretch', md: 'center' }}
-              justify="space-between"
-              gap={{ base: '3', md: '4' }}
-              bg="bg.panel"
-              borderWidth="1px"
-              borderColor="whiteAlpha.200"
-              rounded="2xl"
-              px={{ base: '4', md: '6' }}
-              py={{ base: '4', md: '5' }}
-              cursor="pointer"
-              transition="all 0.2s"
-              _hover={{
-                borderColor: 'brand.500',
-                bg: 'bg.muted',
-                transform: 'translateY(-2px)'
-              }}
+              href={`/dashboard/schedules/${item.id}`}
+              style={{ width: '100%', textDecoration: 'none' }}
             >
-              <Flex align="center" gap="3" minW="0" flex="1">
+              <Flex
+                key={item.id}
+                w="full"
+                direction={{ base: 'column', md: 'row' }}
+                align={{ base: 'stretch', md: 'center' }}
+                justify="space-between"
+                gap={{ base: '3', md: '4' }}
+                bg="bg.panel"
+                borderWidth="1px"
+                borderColor="whiteAlpha.200"
+                rounded="2xl"
+                px={{ base: '4', md: '6' }}
+                py={{ base: '4', md: '5' }}
+                cursor="pointer"
+                transition="all 0.2s"
+                _hover={{
+                  borderColor: 'brand.500',
+                  bg: 'bg.muted',
+                  transform: 'translateY(-2px)'
+                }}
+              >
+                <Flex align="center" gap="3" minW="0" flex="1">
+                  <Flex
+                    align="center"
+                    justify="center"
+                    boxSize="12"
+                    flexShrink="0"
+                    rounded="full"
+                    bg="whiteAlpha.100"
+                  >
+                    <Icon boxSize="6" color="brand.500">
+                      <IoMdPerson />
+                    </Icon>
+                  </Flex>
+                  <Text color="white" fontWeight="semibold" truncate>
+                    {item.customer}
+                  </Text>
+                </Flex>
+
                 <Flex
                   align="center"
-                  justify="center"
-                  boxSize="12"
-                  flexShrink="0"
-                  rounded="full"
-                  bg="whiteAlpha.100"
+                  justify="space-between"
+                  gap="4"
+                  flex={{ md: '1' }}
                 >
-                  <Icon boxSize="6" color="brand.500">
-                    <IoMdPerson />
-                  </Icon>
+                  <Text color="gray.300" truncate>
+                    {item.haircut?.name}
+                  </Text>
+                  <Text
+                    color="brand.500"
+                    fontWeight="bold"
+                    fontSize={{ base: 'md', md: 'lg' }}
+                    flexShrink="0"
+                  >
+                    {Number(item.haircut?.price).toLocaleString('pt-AO')} Kz
+                  </Text>
                 </Flex>
-                <Text color="white" fontWeight="semibold" truncate>
-                  {item.customer}
-                </Text>
               </Flex>
-
-              <Flex
-                align="center"
-                justify="space-between"
-                gap="4"
-                flex={{ md: '1' }}
-              >
-                <Text color="gray.300" truncate>
-                  {item.haircut?.name}
-                </Text>
-                <Text
-                  color="brand.500"
-                  fontWeight="bold"
-                  fontSize={{ base: 'md', md: 'lg' }}
-                  flexShrink="0"
-                >
-                  {Number(item.haircut?.price).toLocaleString('pt-AO')} Kz
-                </Text>
-              </Flex>
-            </Flex>
+            </Link>
           ))}
         </Flex>
       )}
